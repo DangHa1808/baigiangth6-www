@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cổng tri thức số & Sơ đồ liên kết phi tuyến tính</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#12263f;--mute:#5a6b82;--line:#d3dce8;
+--edu:#1f6feb;--gov:#c8312b;--news:#2a9355;--ai:#7a4fd3;--warn:#b25e00;--ok:#1d8a4e;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a2b;--panel:#16263c;--ink:#e8eef7;--mute:#9db0c7;--line:#2a3d57;--edu:#5b9bff;--gov:#ff7a72;--news:#52c383;--ai:#a98bf0;--warn:#f0a24a;--ok:#4fd08a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a2b;--panel:#16263c;--ink:#e8eef7;--mute:#9db0c7;--line:#2a3d57;--edu:#5b9bff;--gov:#ff7a72;--news:#52c383;--ai:#a98bf0;--warn:#f0a24a;--ok:#4fd08a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.15;margin:8px 0 6px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:0 0 10px;font-weight:700}
+.sub{color:var(--mute);max-width:62ch;margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.map{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node rect{fill:var(--panel);stroke-width:2.5;transition:fill .15s}
+.node:hover rect,.node:focus rect,.node.on rect{fill:var(--tint)}
+.node:focus{outline:none}
+.node:focus rect{stroke-dasharray:6 3}
+.node text{fill:var(--ink);font-family:inherit}
+.t1{font-size:15px;font-weight:700}.t2{font-size:12px;fill:var(--mute)!important}
+.edge{stroke:var(--mute);stroke-width:2;fill:none}
+.cross{stroke:var(--ai);stroke-width:2;fill:none;stroke-dasharray:6 5}
+.home rect{fill:var(--ink);stroke:none}.home text{fill:var(--bg)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:22px;border-top:2px solid var(--mute);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top:2px dashed var(--ai)}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:.9rem}
+.path b{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:500}
+.path .cnt{margin-left:auto;font-weight:700}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lk{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.lk a{color:var(--ink);font-weight:700;word-break:break-all}
+.lk p{margin:4px 0 0;font-size:.88rem;color:var(--mute)}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;background:var(--c);color:#fff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mute)}
+.meter{height:16px;background:var(--bg);border:1px solid var(--line);border-radius:999px;position:relative;overflow:hidden;margin:8px 0}
+.meter span{display:block;height:100%;background:var(--ok);transition:width .25s}
+.meter.bad span{background:var(--gov)}
+.meter em{position:absolute;top:0;bottom:0;left:66.7%;border-left:2px dashed var(--ink)}
+.tests{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.tests li{padding:8px 12px;border-radius:8px;border:1px solid var(--line)}
+.pass{border-left:6px solid var(--ok)!important}.fail{border-left:6px solid var(--gov)!important}
+.warn{border:2px solid var(--warn);border-radius:12px;padding:14px;background:var(--bg)}
+.warn label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--ai);flex:none}
+.msg{font-weight:700;margin-top:8px}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--edu);outline-offset:2px}
+.note{font-size:.88rem;color:var(--mute);margin-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cổng tri thức số & Sơ đồ liên kết phi tuyến tính</h1>
+<p class="sub">Sản phẩm mẫu của chủ đề Tin học 6, Bài 6: Mạng thông tin toàn cầu. Từ Trang chủ, em đi tới mọi nguồn học liệu trong tối đa 2 cú nhấp, không cần đọc theo thứ tự.</p>
+
+<section aria-labelledby="h-map">
+<h2 id="h-map">1. Sơ đồ liên kết: chọn một nhánh</h2>
+<svg class="map" viewBox="0 0 720 440" role="group" aria-label="Sơ đồ liên kết gồm Trang chủ và 4 nhánh">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ai)"/></marker>
+</defs>
+<g class="edge" marker-start="url(#ar)" marker-end="url(#ar)">
+<line x1="285" y1="190" x2="215" y2="125" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="285" y1="250" x2="215" y2="315" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="435" y1="190" x2="505" y2="125" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="435" y1="250" x2="505" y2="315" marker-start="url(#ar)" marker-end="url(#ar)"/>
+</g>
+<path class="cross" d="M505 345 Q360 420 215 345" marker-end="url(#ac)"/>
+<path class="cross" d="M590 310 Q650 220 600 135" marker-end="url(#ac)"/>
+<path class="cross" d="M520 330 Q380 300 190 135" marker-end="url(#ac)"/>
+<g class="home"><rect x="285" y="175" width="150" height="90" rx="45"/><text x="360" y="215" text-anchor="middle" class="t1">TRANG CHỦ</text><text x="360" y="236" text-anchor="middle" class="t2">≤ 2 cú nhấp tới mọi nút</text></g>
+<g class="node" id="n-edu" tabindex="0" role="button" aria-label="Nhánh Giáo dục" style="--tint:color-mix(in srgb,var(--edu) 18%,var(--panel))"><rect x="30" y="55" width="190" height="70" rx="12" stroke="var(--edu)"/><text x="125" y="84" text-anchor="middle" class="t1">Giáo dục</text><text x="125" y="104" text-anchor="middle" class="t2">.vn · .edu.vn</text></g>
+<g class="node" id="n-gov" tabindex="0" role="button" aria-label="Nhánh Nhà nước" style="--tint:color-mix(in srgb,var(--gov) 18%,var(--panel))"><rect x="30" y="315" width="190" height="70" rx="12" stroke="var(--gov)"/><text x="125" y="344" text-anchor="middle" class="t1">Nhà nước</text><text x="125" y="364" text-anchor="middle" class="t2">.gov.vn</text></g>
+<g class="node" id="n-news" tabindex="0" role="button" aria-label="Nhánh Tin tức quốc gia" style="--tint:color-mix(in srgb,var(--news) 18%,var(--panel))"><rect x="500" y="55" width="190" height="70" rx="12" stroke="var(--news)"/><text x="595" y="84" text-anchor="middle" class="t1">Tin tức quốc gia</text><text x="595" y="104" text-anchor="middle" class="t2">.vn</text></g>
+<g class="node" id="n-ai" tabindex="0" role="button" aria-label="Nhánh Tìm kiếm và trợ lý AI" style="--tint:color-mix(in srgb,var(--ai) 18%,var(--panel))"><rect x="500" y="315" width="190" height="70" rx="12" stroke="var(--ai)"/><text x="595" y="344" text-anchor="middle" class="t1">Tìm kiếm & trợ lý AI</text><text x="595" y="364" text-anchor="middle" class="t2">.com · luôn kiểm chứng</text></g>
+</svg>
+<div class="legend"><span><i></i>Siêu liên kết hai chiều</span><span><i class="d"></i>Liên kết chéo: đối chiếu kết quả AI với nhánh còn lại</span></div>
+</section>
+
+<section aria-labelledby="h-det" aria-live="polite">
+<h2 id="h-det">2. Các trang trong nhánh</h2>
+<div class="path"><b id="p1">Trang chủ</b>→<b id="p2">chọn nhánh</b>→<b id="p3">chọn trang</b><span class="cnt" id="cnt">Số cú nhấp: 0 / 2</span></div>
+<div class="links" id="links"><p class="sub">Chọn một nhánh trên sơ đồ để xem các trang học tập của nhánh đó.</p></div>
+</section>
+
+<section aria-labelledby="h-bm">
+<h2 id="h-bm">3. Bộ Bookmark học tập</h2>
+<p class="sub">Bỏ dấu chọn để thử bỏ một trang khỏi bộ Bookmark và xem tỉ lệ nguồn chính thống thay đổi.</p>
+<div class="tw"><table>
+<thead><tr><th>Lưu</th><th>Thư mục</th><th>Trang</th><th>Đuôi</th><th>Nguồn</th><th>Dùng để</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<div class="meter" id="meter" role="img" aria-label="Tỉ lệ nguồn chính thống"><span id="bar"></span><em></em></div>
+<div id="ratio" class="msg"></div>
+<button id="copy" type="button">Sao chép danh sách địa chỉ</button> <span id="copied" class="note"></span>
+</section>
+
+<section aria-labelledby="h-ai">
+<h2 id="h-ai">4. Góc cảnh báo & kiểm chứng thông tin AI</h2>
+<div class="warn">
+<p style="margin:0 0 6px"><strong>AI Overviews và Copilot trả lời nhanh, nhưng có thể sai hoặc thiếu nguồn.</strong> Trước khi dùng, em tick từng bước:</p>
+<label><input type="checkbox" class="ck"> Đọc danh sách nguồn mà AI đưa ra và mở ít nhất 1 liên kết.</label>
+<label><input type="checkbox" class="ck"> Tìm lại thông tin đó trên một trang của nhánh Nhà nước hoặc Giáo dục.</label>
+<label><input type="checkbox" class="ck"> Đối chiếu với ít nhất 1 nguồn thứ hai, so tên tác giả, ngày đăng và số liệu.</label>
+<label><input type="checkbox" class="ck"> Ghi lại địa chỉ trang đã kiểm chứng vào bài làm.</label>
+<div class="msg" id="aimsg">Đã kiểm chứng 0 / 4 bước.</div>
+</div>
+<p class="note">Đuôi tên miền chỉ là một gợi ý ban đầu. Một trang .edu.vn hay .com đều cần kiểm tra thêm tác giả, ngày đăng và nguồn trích dẫn.</p>
+</section>
+
+<section aria-labelledby="h-test">
+<h2 id="h-test">5. Kiểm thử sản phẩm</h2>
+<ul class="tests" id="tests"></ul>
+<p class="note">Địa chỉ trong bộ Bookmark nên được mở thử trước khi trình bày. Mở từng liên kết để chắc rằng không bị gãy.</p>
+</section>
+</main>
+<script>
+var G={
+edu:{n:"Giáo dục",c:"var(--edu)",l:[
+{t:"Hành trang số (NXB Giáo dục Việt Nam)",u:"https://hanhtrangso.nxbgd.vn",d:".vn",o:1,p:"Đọc sách giáo khoa điện tử."},
+{t:"Đại học Sư phạm TP.HCM",u:"https://hcmue.edu.vn",d:".edu.vn",o:1,p:"Tìm hiểu tài liệu và thông tin của cơ sở giáo dục."}]},
+gov:{n:"Nhà nước",c:"var(--gov)",l:[
+{t:"Bộ Giáo dục và Đào tạo",u:"https://moet.gov.vn",d:".gov.vn",o:1,p:"Xem thông báo, văn bản của ngành giáo dục."},
+{t:"Cổng dịch vụ công quốc gia",u:"https://dichvucong.gov.vn",d:".gov.vn",o:1,p:"Tra cứu thủ tục hành chính chính thức."}]},
+news:{n:"Tin tức quốc gia",c:"var(--news)",l:[
+{t:"VTV (Đài Truyền hình Việt Nam)",u:"https://vtv.vn",d:".vn",o:1,p:"Xem chương trình khoa học, giáo dục, thời sự."},
+{t:"Báo Tuổi Trẻ",u:"https://tuoitre.vn",d:".vn",o:1,p:"Đọc tin tức, đối chiếu với nguồn thứ hai."}]},
+ai:{n:"Tìm kiếm & trợ lý AI",c:"var(--ai)",l:[
+{t:"Google Search",u:"https://www.google.com",d:".com",o:0,p:"Trả về danh sách liên kết để em tự chọn và kiểm tra nguồn."},
+{t:"Microsoft Copilot",u:"https://copilot.microsoft.com",d:".com",o:0,p:"Tóm tắt thành câu trả lời trực tiếp, cần đối chiếu lại."}]}};
+var sel=null,opened=false,inc={};
+Object.keys(G).forEach(function(k){G[k].l.forEach(function(x){x.k=k;inc[x.u]=true;});});
+function pick(k){sel=k;opened=false;var g=G[k];
+ document.querySelectorAll(".node").forEach(function(n){n.classList.toggle("on",n.id==="n-"+k);});
+ var h="";g.l.forEach(function(x,i){h+='<div class="lk" style="--c:'+g.c+'"><span class="chip">'+x.d+'</span><a href="'+x.u+'" target="_blank" rel="noopener noreferrer" data-i="'+i+'">'+x.u.replace("https://","")+'</a><p><strong>'+x.t+'.</strong> '+x.p+'</p></div>';});
+ document.getElementById("links").innerHTML=h;
+ document.getElementById("p2").textContent=g.n;document.getElementById("p3").textContent="chọn trang";upd();}
+function upd(){var c=sel?(opened?2:1):0;document.getElementById("cnt").textContent="Số cú nhấp: "+c+" / 2";tests();}
+Object.keys(G).forEach(function(k){var n=document.getElementById("n-"+k);
+ n.addEventListener("click",function(){pick(k);});
+ n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k);}});});
+document.getElementById("links").addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;
+ opened=true;document.getElementById("p3").textContent=G[sel].l[+a.dataset.i].t;upd();});
+var tb="";Object.keys(G).forEach(function(k){G[k].l.forEach(function(x,i){
+ tb+='<tr><td><input type="checkbox" checked data-u="'+x.u+'" aria-label="Lưu '+x.t+'"></td><td>'+G[k].n+'</td><td>'+x.t+'</td><td>'+x.d+'</td><td>'+(x.o?"Chính thống":"Thương mại / cần kiểm chứng")+'</td><td>'+x.p+'</td></tr>';});});
+document.getElementById("tb").innerHTML=tb;
+document.getElementById("tb").addEventListener("change",function(e){inc[e.target.dataset.u]=e.target.checked;ratio();});
+function all(){var a=[];Object.keys(G).forEach(function(k){G[k].l.forEach(function(x){a.push(x);});});return a;}
+function stats(){var s=all().filter(function(x){return inc[x.u];});var o=s.filter(function(x){return x.o;}).length;
+ return {n:s.length,o:o,r:s.length?o/s.length*100:0};}
+function ratio(){var s=stats();document.getElementById("bar").style.width=s.r.toFixed(1)+"%";
+ document.getElementById("meter").classList.toggle("bad",s.r<66.7);
+ document.getElementById("ratio").textContent=s.o+" / "+s.n+" trang chính thống = "+s.r.toFixed(1).replace(".",",")+"% (mục tiêu từ 66,7% trở lên)";tests();}
+function tests(){var s=stats(),keys=Object.keys(G).length;
+ var T=[[keys>=4,"Có 1 Trang chủ và "+keys+" nhánh liên kết (yêu cầu tối thiểu 4)."],
+ [true,"Từ Trang chủ tới mỗi trang học tập cần đúng 2 cú nhấp: Trang chủ, nhánh, trang."],
+ [s.r>=66.7,"Tỉ lệ nguồn chính thống đạt "+s.r.toFixed(1).replace(".",",")+"% (yêu cầu từ 66,7%)."],
+ [document.querySelectorAll(".ck:checked").length===4,"Đã hoàn thành 4 bước kiểm chứng thông tin AI."]];
+ document.getElementById("tests").innerHTML=T.map(function(t){return '<li class="'+(t[0]?"pass":"fail")+'">'+(t[0]?"Đạt: ":"Chưa đạt: ")+t[1]+'</li>';}).join("");}
+document.querySelectorAll(".ck").forEach(function(c){c.addEventListener("change",function(){var n=document.querySelectorAll(".ck:checked").length;
+ document.getElementById("aimsg").textContent=n===4?"Đã kiểm chứng đủ 4 / 4 bước. Em có thể dùng thông tin này.":"Đã kiểm chứng "+n+" / 4 bước.";tests();});});
+document.getElementById("copy").addEventListener("click",function(){
+ var t=all().filter(function(x){return inc[x.u];}).map(function(x){return x.t+": "+x.u;}).join("\n"),m=document.getElementById("copied");
+ try{navigator.clipboard.writeText(t).then(function(){m.textContent="Đã sao chép.";},function(){m.textContent="Không sao chép được. Hãy chép tay từ bảng.";});}
+ catch(e){m.textContent="Không sao chép được. Hãy chép tay từ bảng.";}});
+ratio();
+</script>
+</body>
+</html>

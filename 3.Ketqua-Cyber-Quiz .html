@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra Cứu Kết Quả & Bảng Vàng Vinh Danh - Tin Học 6</title>
+    <!-- Chart.js cho Biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #030712;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 30px 20px;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #fbbf24;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #38bdf8;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.2);
+            padding-bottom: 10px;
+        }
+
+        /* TOP 5 RANKING STYLES */
+        .top-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .top-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 12px;
+            padding: 12px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .top-item:hover {
+            transform: translateX(5px);
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .top-rank {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; box-shadow: 0 0 12px rgba(251, 191, 36, 0.5); }
+        .rank-2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #000; }
+        .rank-3 { background: linear-gradient(135deg, #b45309, #78350f); color: #fff; }
+        .rank-other { background: rgba(51, 65, 85, 0.8); color: #38bdf8; }
+
+        .top-info {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .top-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+
+        .top-sub {
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+
+        .top-score {
+            text-align: right;
+        }
+
+        .score-val {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .time-val {
+            font-size: 0.9rem;
+            color: #a855f7;
+        }
+
+        /* SEARCH BAR & TABLE STYLES */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.05rem;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.9);
+            color: #38bdf8;
+            font-size: 1.1rem;
+        }
+
+        tr:hover {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        .loader {
+            text-align: center;
+            padding: 30px;
+            font-size: 1.2rem;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🏆 BẢNG VÀNG KẾT QUẢ CYBER QUIZ</h1>
+            <p>Bài 6: Mạng Thông Tin Toàn Cầu — Môn Tin học 6</p>
+        </header>
+
+        <div class="grid-2">
+            <!-- KHỐI 1: TOP 5 XUẤT SẮC NHẤT -->
+            <div class="card">
+                <div class="card-title">🥇 TOP 5 HỌC SINH DẪN ĐẦU</div>
+                <div id="top5-container" class="top-list">
+                    <div class="loader">⏳ Đang tải danh sách vinh danh...</div>
+                </div>
+            </div>
+
+            <!-- KHỐI 2: BIỂU ĐỒ ĐIỂM SỐ CẢ LỚP -->
+            <div class="card">
+                <div class="card-title">📊 BIỂU ĐỒ PHÂN BỐ ĐIỂM SỐ</div>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHỐI 3: DANH SÁCH & TRUY VẤN TÌM KIẾM -->
+        <div class="card">
+            <div class="card-title">🔍 TRUY VẤN KẾT QUẢ HỌC SINH</div>
+            <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="Nhập Họ và tên hoặc Lớp để tìm kiếm..." onkeyup="filterResults()">
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>Điểm số</th>
+                            <th>Thời gian hoàn thành</th>
+                            <th>Thời gian nộp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="6" class="loader">⏳ Đang tải dữ liệu từ Google Sheet...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DÁN LINK GOOGLE APPS SCRIPT WEB APP CỦA THẦY VÀO ĐÂY ---
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyd9HwFhtHwu3tFWaQ9oyNqhgOuCzV1_oDbkuk6wM2SgTFVB70fNyn1TEAV5-IHONVC/exec";
+
+        let allData = [];
+        let scoreChart = null;
+
+        // Chuyển đổi chuỗi thời gian "X phút Y giây" thành tổng số giây để so sánh xếp hạng
+        function parseDurationToSeconds(durationStr) {
+            if (!durationStr) return 999999;
+            let totalSeconds = 0;
+            const minMatch = durationStr.match(/(\d+)\s*phút/i);
+            const secMatch = durationStr.match(/(\d+)\s*giây/i);
+            if (minMatch) totalSeconds += parseInt(minMatch[1]) * 60;
+            if (secMatch) totalSeconds += parseInt(secMatch[1]);
+            return totalSeconds === 0 ? 999999 : totalSeconds;
+        }
+
+        // Tải dữ liệu từ Google Apps Script
+        async function fetchData() {
+            if (SCRIPT_URL.includes("DÁN_LINK")) {
+                // Dữ liệu mẫu dùng thử khi chưa dán link Google Sheet
+                allData = [
+                    { time: '09/11/2026 8:52', name: 'Lê Long Đỉnh', className: '6/10', score: 60, duration: '2 phút 15 giây' },
+                    { time: '09/11/2026 8:55', name: 'Phan Quỳnh Thái Hân', className: '6/10', score: 100, duration: '1 phút 40 giây' },
+                    { time: '09/11/2026 8:56', name: 'Nguyễn Văn An', className: '6/10', score: 90, duration: '1 phút 50 giây' },
+                    { time: '09/11/2026 8:58', name: 'Trần Thị Thảo', className: '6/10', score: 100, duration: '1 phút 25 giây' },
+                    { time: '09/11/2026 9:01', name: 'Đặng Ngọc Linh', className: '6/10', score: 80, duration: '2 phút 05 giây' },
+                    { time: '09/11/2026 9:03', name: 'Bùi Minh Trí', className: '6/10', score: 70, duration: '2 phút 30 giây' }
+                ];
+                renderAll();
+                return;
+            }
+
+            try {
+                const response = await fetch(SCRIPT_URL);
+                const data = await response.json();
+                allData = data;
+                renderAll();
+            } catch (err) {
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" style="color: #f87171; text-align: center;">❌ Lỗi kết nối Google Sheet! Em/Thầy hãy kiểm tra lại URL.</td></tr>`;
+            }
+        }
+
+        function renderAll() {
+            // Sắp xếp dữ liệu: Điểm cao nhất lên đầu, nếu điểm bằng nhau thì Thời gian làm ít nhất lên đầu
+            const sortedData = [...allData].sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return parseDurationToSeconds(a.duration) - parseDurationToSeconds(b.duration);
+            });
+
+            renderTop5(sortedData);
+            renderTable(sortedData);
+            renderChart(sortedData);
+        }
+
+        // Hiển thị Top 5
+        function renderTop5(sortedData) {
+            const top5 = sortedData.slice(0, 5);
+            const container = document.getElementById('top5-container');
+            container.innerHTML = "";
+
+            if (top5.length === 0) {
+                container.innerHTML = "<div class='loader'>Chưa có dữ liệu bài làm.</div>";
+                return;
+            }
+
+            top5.forEach((item, index) => {
+                const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other';
+                const medal = index === 0 ? '👑' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+
+                const html = `
+                    <div class="top-item">
+                        <div class="top-rank ${rankClass}">${medal}</div>
+                        <div class="top-info">
+                            <div class="top-name">${item.name}</div>
+                            <div class="top-sub">Lớp: ${item.className}</div>
+                        </div>
+                        <div class="top-score">
+                            <div class="score-val">${item.score} điểm</div>
+                            <div class="time-val">⏱️ ${item.duration || 'N/A'}</div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // Hiển thị bảng truy vấn
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8;">Không tìm thấy kết quả phù hợp.</td></tr>`;
+                return;
+            }
+
+            data.forEach((item, idx) => {
+                const row = `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td style="font-weight: bold; color: #f8fafc;">${item.name}</td>
+                        <td><span style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 0.95rem;">${item.className}</span></td>
+                        <td style="font-weight: bold; color: #4ade80;">${item.score}</td>
+                        <td style="color: #c084fc;">⏱️ ${item.duration || 'N/A'}</td>
+                        <td style="color: #94a3b8; font-size: 0.95rem;">${item.time}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Lọc kết quả tìm kiếm
+        function filterResults() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const filtered = allData.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.className.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        // Vẽ biểu đồ phân bố điểm số
+        function renderChart(data) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            // Đếm số lượng theo thang điểm (0-40, 50-70, 80-90, 100)
+            let buckets = { 'Dưới 50': 0, '50 - 70': 0, '80 - 90': 0, '100 Điểm': 0 };
+            data.forEach(item => {
+                if (item.score < 50) buckets['Dưới 50']++;
+                else if (item.score <= 70) buckets['50 - 70']++;
+                else if (item.score <= 90) buckets['80 - 90']++;
+                else buckets['100 Điểm']++;
+            });
+
+            if (scoreChart) scoreChart.destroy();
+
+            scoreChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(buckets),
+                    datasets: [{
+                        label: 'Số lượng học sinh',
+                        data: Object.values(buckets),
+                        backgroundColor: [
+                            'rgba(248, 113, 113, 0.7)',
+                            'rgba(251, 191, 36, 0.7)',
+                            'rgba(56, 189, 248, 0.7)',
+                            'rgba(74, 222, 128, 0.8)'
+                        ],
+                        borderColor: [
+                            '#f87171',
+                            '#fbbf24',
+                            '#38bdf8',
+                            '#4ade80'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#94a3b8', stepSize: 1 },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#f8fafc', font: { weight: 'bold' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        fetchData();
+    </script>
+</body>
+</html>
